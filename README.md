@@ -18,7 +18,7 @@
 <p align="center">
   <a href="#whats-new"><img src="https://img.shields.io/badge/Venue-AAAI%202027%20Main-4b8bbe.svg" alt="AAAI 2027"></a>
   <a href="prompts_and_schema/five_field_vocabularies.json"><img src="https://img.shields.io/badge/Schema-Five--Field%20Protocol-1f9c5a.svg" alt="Schema"></a>
-  <a href="data_manifests/esd_test536_pairs.jsonl"><img src="https://img.shields.io/badge/Benchmark-ESD--536%20%26%20Emilia--64-e67e22.svg" alt="Benchmark"></a>
+  <a href="data_manifests/README_DATASETS.md"><img src="https://img.shields.io/badge/Data-Preparation%20Guide-e67e22.svg" alt="Data preparation guide"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-2ecc71.svg" alt="License"></a>
   <a href="https://github.com/MM-Speech/PATHOS-TTS/stargazers"><img src="https://img.shields.io/github/stars/MM-Speech/PATHOS-TTS?style=social" alt="GitHub stars"></a>
 </p>
@@ -37,11 +37,11 @@ This repository is the official repository for **PATHOS-TTS: Path-Specific Causa
 
 - We formulate zero-shot emotion editing under fixed text and a single neutral/reference speaker recording as **paired interventions on the two native interfaces** of token-based TTS: the speech-token planner $\mathrm{do}(H = H_e)$ and the flow-matching acoustic condition $\mathrm{do}(U = U_e)$.
 - We release the **Five-Field Weak-Supervision Protocol** ($Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e$), **Delivery-Depth Injector**, **Affect-Counterfactual Ranking (CF-NLL)**, and **Native-Condition Emotion Transport ($W_\psi$)** without adding any auxiliary acoustic branch.
-- We provide the frozen **536-pair ESD** and **64-pair Emilia** benchmark manifests, training/inference implementations, and probe-independent evaluation harnesses (**16-cell SDHR**, **Qwen3-Omni audio judge**, and **speaker/intelligibility guardrails**).
+- We provide training and inference implementations and evaluation tools, including **16-cell SDHR**, a **Qwen3-Omni audio judge**, and **speaker/intelligibility guardrails**.
 
 # 🔥What's new
 
-- 📦 **[2026/12] We have officially released the code, five-field schema & prompts, frozen benchmark manifests (`ESD-536` & `Emilia-64`), and evaluation suite at [`MM-Speech/PATHOS-TTS`](https://github.com/MM-Speech/PATHOS-TTS)!**
+- 📦 **[2026/12] We have released the code, five-field schema and prompts, and evaluation suite at [`MM-Speech/PATHOS-TTS`](https://github.com/MM-Speech/PATHOS-TTS).**
 - 🏆 **[2026/11] Our paper *PATHOS-TTS* has been accepted to the AAAI 2027 Main Technical Track!**
 
 ## Overview
@@ -130,12 +130,12 @@ Even when the planner produces expressive speech tokens $H_e$, the Flow decoder 
   ```
 
   The output layer of $W_\psi$ is initialized to zero so training starts from an exact identity map ($U_e = U_N$).
-- **Stage-1 Paired Metric Alignment (`train_spk_warp_stage1.py`)**: Trained on verified neutral-to-target pairs (real ESD + Stage-C gated Emilia synthetic pairs with `replaced=true` and $P_{\mathrm{e2v}}(e) \ge 0.70$) using cosine, MSE, and within-speaker InfoNCE objectives.
+- **Stage-1 Paired Metric Alignment (`train_spk_warp_stage1.py`)**: Trained on verified neutral-to-target pairs sampled from ESD and on Stage-C gated Emilia synthetic pairs with `replaced=true` and $P_{\mathrm{e2v}}(e) \ge 0.70$, using cosine, MSE, and within-speaker InfoNCE objectives.
 - **Stage-2 Flow Readout Adaptation (`flow_p7_patch.py`, `lora.py`)**: Freezes $W_\psi$ and injects rank-4 LoRA adapters ($r=4, \alpha=8$) into the DiT attention projections under conditional flow matching $\mathcal{L}_{\mathrm{CFM}}(\mathbf{m}_T \mid H, U_e)$.
 
 ## Matched 2 x 2 Path Decomposition and Multi-Backbone Audit
 
-Crossing the unadapted/adapted planner $\{H_{\mathrm{un}}, H_{\mathrm{ad}}\}$ with the native/transported acoustic condition $\{U_{\mathrm{nat}}, U_{\mathrm{tr}}\}$ yields four matched cells (`NN`, `NT`, `TN`, `TT`) evaluated on the frozen 536-pair held-out ESD benchmark under identical seeds.
+Crossing the unadapted/adapted planner $\{H_{\mathrm{un}}, H_{\mathrm{ad}}\}$ with the native/transported acoustic condition $\{U_{\mathrm{nat}}, U_{\mathrm{tr}}\}$ yields four matched cells (`NN`, `NT`, `TN`, `TT`). We evaluated PATHOS-TTS on a held-out subset sampled from the [Emotional Speech Dataset (ESD)](https://github.com/HLTSingapore/Emotional-Speech-Data), using the same pairs and seeds across cells.
 
 <div align="center">
 <img src="./asset/figure4_factorial_evidence.png" alt="Matched 2x2 factorial evidence and acoustic trajectories" width="88%" />
@@ -143,7 +143,7 @@ Crossing the unadapted/adapted planner $\{H_{\mathrm{un}}, H_{\mathrm{ad}}\}$ wi
 *Figure 4: Empirical audit across the $2 \times 2$ factorial cells (`NN`, `NT`, `TN`, `TT`). Both the planning intervention ($\mathrm{do}(H=H_e)$) and the realization intervention ($\mathrm{do}(U=U_e)$) contribute positively and super-additively across SER probes, independent Qwen3-Omni audio judgments, and 16-cell acoustic DSP trajectories.*
 </div>
 
-### Matched $2 \times 2$ Factorial Results on CosyVoice3 (`ESD-536`)
+### Matched $2 \times 2$ Factorial Results on CosyVoice3
 
 | Cell | Planner ($H$) | Condition ($U$) | TAA $\uparrow$ | Macro-F1 $\uparrow$ | TAP $\uparrow$ | $A_e$ $\uparrow$ | $S_{\mathrm{rel}}$ $\uparrow$ | E-SIM $\uparrow$ | WER $\downarrow$ | SpkSim $\uparrow$ | SDHR $\uparrow$ |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -204,6 +204,8 @@ python3 src/flow_warp/train_spk_warp_stage1.py \
 
 ### 4. Run Matched $2 \times 2$ Factorial Evaluation & Independent Probes
 
+Prepare your local evaluation inputs using the [dataset preparation guide](data_manifests/README_DATASETS.md).
+
 ```bash
 # 2x2 factorial synthesis & scoring (NN / NT / TN / TT)
 python3 src/eval/eval_factorial_2x2.py \
@@ -217,13 +219,13 @@ python3 src/eval/eval_factorial_2x2.py \
   --qwen-pretrain-path "${PATHOS_CKPT_ROOT}/Fun-CosyVoice3-0.5B-2512/CosyVoice-BlankEN" \
   --token-source lm_file \
   --lm-token-file "${PATHOS_CKPT_ROOT}/planner/lm_tokens_esd_test.json" \
-  --run-dir outputs/eval_esd_test536_2x2
+  --run-dir outputs/eval_esd_subset_2x2
 
 # 16-cell Strict DSP Hit Rate (Holm-corrected one-sided Wilcoxon)
 python3 src/eval/eval_sdhr_16cells.py \
-  --manifest outputs/eval_esd_test536_2x2/manifest.jsonl \
+  --manifest outputs/eval_esd_subset_2x2/manifest.jsonl \
   --esd-root "${PATHOS_DATA_ROOT}/cv3_esd_pilot" \
-  --out-file outputs/eval_esd_test536_2x2/sdhr_report.json
+  --out-file outputs/eval_esd_subset_2x2/sdhr_report.json
 ```
 
 ---
@@ -245,16 +247,15 @@ python3 src/eval/eval_sdhr_16cells.py \
 | **Flow DiT Patch & LoRA** | [🔗 `src/flow_warp/cosyvoice_ext/`](src/flow_warp/cosyvoice_ext/) | Native-condition hook in `CausalMaskedDiffWithDiT` and rank-4 Flow LoRA |
 | **Deployable Synthesizer** | [🔗 `src/flow_warp/flow_warp_infer.py`](src/flow_warp/flow_warp_infer.py) | `P7FlowWarpSynthesizer` for 24 kHz rendering across `NN` / `NT` / `TN` / `TT` |
 
-### Benchmark Manifests and Datasets
+### Datasets and Evaluation Resources
 
-> *Note: Following the original corpus licenses, raw audio waveforms are obtained from official releases; we release the frozen pair manifests, deterministic filtering scripts, and per-case seeds.*
+Obtain source audio from the original providers under their access terms. See the [dataset preparation guide](data_manifests/README_DATASETS.md) for local setup and the matched evaluation protocol.
 
-| Manifest / Corpus | Role in PATHOS-TTS | Scale | File / URL |
+| Resource | Role in PATHOS-TTS | Scale | File / URL |
 |---|---|---:|---|
-| **ESD-536 Test Manifest** | Primary held-out $2 \times 2$ factorial & multi-backbone benchmark | 536 matched pairs<br>(4 speakers, EN/ZH) | [🔗 `esd_test536_pairs.jsonl`](data_manifests/esd_test536_pairs.jsonl) |
+| **Emotional Speech Dataset (ESD)** | Sampled subsets for training and held-out evaluation | — | [🔗 Official access and license](https://github.com/HLTSingapore/Emotional-Speech-Data#license) |
 | **Emilia-64 Capacity Manifest** | Held-out zero-shot same-text emotional transfer audit | 64 matched pairs<br>(4 affects × 16) | [🔗 `emilia64_capacity_pairs.jsonl`](data_manifests/emilia64_capacity_pairs.jsonl) |
 | **Stage A/B/C Filtering Stats** | Exact funnel counts, `e2v >= 0.70` gate rates, and split hashes | 142,272 raw →<br>8,488 strict pairs | [🔗 `dataset_filtering_stats.json`](data_manifests/dataset_filtering_stats.json) |
-| **ESD Official Corpus** | Emotional Speech Database (train / dev / held-out test) | 350 utts/emotion/spk | [🔗 Official ESD](https://hltsingapore.github.io/ESD/) |
 | **Emilia Official Corpus** | In-the-wild speech source for Stage-C paired synthesis | ~101k hours | [🔗 HuggingFace](https://huggingface.co/datasets/amphion/Emilia-Dataset) |
 | **EmotionTalk Corpus** | Auxiliary Chinese dialogue emotion corpus | 19 speakers | [🔗 Official Guide](data_manifests/README_DATASETS.md) |
 

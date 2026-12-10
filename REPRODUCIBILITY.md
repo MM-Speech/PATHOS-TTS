@@ -11,7 +11,7 @@ This document corresponds to **Supplementary Sections 6, 7, 8, and 9** of the AA
    - **2-GPU Smoke Configuration**: `NUM_WORKERS=1` per rank, `PREFETCH=4`, `PIN_MEMORY=False`, and intra-process CPU thread pools capped at 1 (`OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CV3_CPU_THREADS_PER_PROC=1 CV3_TORCH_INTEROP_THREADS=1`).
    - **8-GPU Full Training**: `NUM_WORKERS=1` per rank, `PREFETCH=2`, enforcing the strict process-queue budget:
      $$N_{\mathrm{GPU}} \times N_{\mathrm{worker}} \times N_{\mathrm{prefetch}} \le 128$$
-3. **Main-Table Admission Rule**: A synthesized-speech result enters the main comparison table only when evaluated on the complete 536-pair held-out ESD manifest (`data_manifests/esd_test536_pairs.jsonl`) with identical neutral references, per-case seeds, and paired cluster-bootstrap intervals ($B = 2,000$).
+3. **Main-Table Admission Rule**: The main-table results use a fixed held-out subset sampled from ESD. Compare systems on the same matched pairs, with identical neutral references and case-level seeds, and report paired cluster-bootstrap intervals ($B = 2,000$). See the [dataset preparation guide](data_manifests/README_DATASETS.md) for official access and local setup.
 
 ---
 
