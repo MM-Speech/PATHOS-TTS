@@ -82,7 +82,9 @@ Let $X$ denote the lexical content, $R_N$ the neutral reference recording of the
 
 Rather than introducing an external emotion encoder or cross-attention adapter that alters the inference graph, **PATHOS-TTS** operates strictly on the two native interfaces $(H, U)$:
 
-$$\widehat{\mathbf{Y}}(e) = \operatorname{Vocoder}\!\Big(\operatorname{Flow}_{\theta,\text{LoRA}}\big(\underbrace{H_e}_{\text{Planned tokens } \mathrm{do}(H=H_e)},\; \underbrace{\operatorname{Norm}(U_N + W_\psi(U_N, e))}_{\text{Transported native condition } \mathrm{do}(U=U_e)}\big)\Big)$$
+```math
+\widehat{\mathbf{Y}}(e) = \mathrm{Vocoder}\Big(\mathrm{Flow}_{\theta,\mathrm{LoRA}}\big(\underbrace{H_e}_{\text{Planned tokens } \mathrm{do}(H=H_e)},\; \underbrace{\mathrm{Norm}(U_N + W_\psi(U_N, e))}_{\text{Transported native condition } \mathrm{do}(U=U_e)}\big)\Big)
+```
 
 <div align="center">
 <img src="./asset/figure3_architecture_overview.png" alt="PATHOS-TTS system architecture overview" width="92%" />
@@ -97,10 +99,17 @@ This section addresses the first diagnostic question: **why do natural-language 
 **PATHOS-TTS** strengthens the planning path (`src/planner/`) through three coupled mechanisms:
 
 1. **Five-Field Weak Supervision (`prompts_and_schema/`)**: Frozen `emotion2vec` and `Qwen3-Omni-30B-A3B` annotate training speech with a five-tuple $Q_e = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e)$ constrained to closed vocabularies, rendered deterministically into natural-language instructions.
-2. **Delivery-Depth Injection (`src/planner/depth_injector.py`)**: An instruction-only pass extracts the final-layer hidden state $\mathbf{s}_{\mathrm{EOP}}$ at `<|endofprompt|>` (token ID `151646`), projects it to $\mathbf{z} = \operatorname{Enc}_\omega(\mathbf{s}_{\mathrm{EOP}}) \in \mathbb{R}^{896}$, and modulates the last 8 transformer blocks ($l \in \{16,\dots,23\}$) via zero-initialized gated affine transformations:
-   $$\mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)\,\big(\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})\big)$$
+2. **Delivery-Depth Injection (`src/planner/depth_injector.py`)**: An instruction-only pass extracts the final-layer hidden state $\mathbf{s}_{\mathrm{EOP}}$ at `<|endofprompt|>` (token ID `151646`), projects it to $\mathbf{z} = \mathrm{Enc}_\omega(\mathbf{s}_{\mathrm{EOP}}) \in \mathbb{R}^{896}$, and modulates the last 8 transformer blocks ($l \in \{16,\dots,23\}$) via zero-initialized gated affine transformations:
+
+   ```math
+   \mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)\big(\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})\big)
+   ```
+
 3. **Affect-Counterfactual Ranking (`src/planner/counterfactual_ranking.py`)**: Pairs each factual instruction $Q^+$ with an affect-swapped counterfactual $Q^-$ (holding text and all four context fields fixed) and penalizes length-normalized speech-token NLL inversions:
-   $$\mathcal{L}_{\mathrm{plan}} = \mathcal{L}_{\mathrm{AR}} + \lambda_{\mathrm{cf}} \big[\rho + \ell(H; X, Q^+) - \ell(H; X, Q^-)\big]_+, \quad \rho=0.2,\; \lambda_{\mathrm{cf}}=1.0$$
+
+   ```math
+   \mathcal{L}_{\mathrm{plan}} = \mathcal{L}_{\mathrm{AR}} + \lambda_{\mathrm{cf}} \big[\rho + \ell(H; X, Q^+) - \ell(H; X, Q^-)\big]_+, \quad \rho=0.2,\; \lambda_{\mathrm{cf}}=1.0
+   ```
 
 <div align="center">
 <img src="./asset/figure2_five_field_protocol.png" alt="Five-field weak-supervision protocol and schema" width="85%" />
@@ -115,7 +124,11 @@ Even when the planner produces expressive speech tokens $H_e$, the Flow decoder 
 **PATHOS-TTS** resolves this conflict at the native 192-d speaker-condition interface (`src/flow_warp/`):
 
 - **Residual Spherical Transport (`SpkEmotionWarpDeep`, 8.87M params)**: A 4-block pre-normalized residual MLP $W_\psi$ predicts an affect-conditioned displacement in $\mathbb{R}^{192}$ and re-projects onto the unit sphere:
-  $$U_e = \operatorname{Norm}\!\big(\operatorname{Norm}(U_N) + W_\psi(\operatorname{Norm}(U_N), e)\big)$$
+
+  ```math
+  U_e = \mathrm{Norm}\big(\mathrm{Norm}(U_N) + W_\psi(\mathrm{Norm}(U_N), e)\big)
+  ```
+
   The output layer of $W_\psi$ is initialized to zero so training starts from an exact identity map ($U_e = U_N$).
 - **Stage-1 Paired Metric Alignment (`train_spk_warp_stage1.py`)**: Trained on verified neutral-to-target pairs (real ESD + Stage-C gated Emilia synthetic pairs with `replaced=true` and $P_{\mathrm{e2v}}(e) \ge 0.70$) using cosine, MSE, and within-speaker InfoNCE objectives.
 - **Stage-2 Flow Readout Adaptation (`flow_p7_patch.py`, `lora.py`)**: Freezes $W_\psi$ and injects rank-4 LoRA adapters ($r=4, \alpha=8$) into the DiT attention projections under conditional flow matching $\mathcal{L}_{\mathrm{CFM}}(\mathbf{m}_T \mid H, U_e)$.
