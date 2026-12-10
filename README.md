@@ -48,8 +48,8 @@ This repository is the official repository for **PATHOS-TTS: Path-Specific Causa
 
 Token-based text-to-speech (TTS) systems achieve strong naturalness and speaker similarity, yet emotion instructions often produce limited vocal differences when the spoken text and reference speaker recording are held fixed. **PATHOS-TTS** traces this failure to two structural breakpoints along the vocal-production chain:
 
-- **Planning Breakpoint** ($\mathrm{do}(H = H_e)$): A bare emotion label underspecifies how an utterance should be delivered in context, and instruction prefixes alone attenuate across deep autoregressive layers before speech tokens are generated.
-- **Realization Breakpoint** ($\mathrm{do}(U = U_e)$): The acoustic decoder (Flow/DiT) conditions on a reference-derived utterance vector $U_N \in \mathbb{R}^{192}$ (CAM++) that entangles speaker identity with the neutral/source recording's vocal affect and voice quality.
+- **Planning Breakpoint** ($`\mathrm{do}(H = H_e)`$): A bare emotion label underspecifies how an utterance should be delivered in context, and instruction prefixes alone attenuate across deep autoregressive layers before speech tokens are generated.
+- **Realization Breakpoint** ($`\mathrm{do}(U = U_e)`$): The acoustic decoder (Flow/DiT) conditions on a reference-derived utterance vector $U_N \in \mathbb{R}^{192}$ (CAM++) that entangles speaker identity with the neutral/source recording's vocal affect and voice quality.
 
 Together, **PATHOS-TTS** resolves both breakpoints at the synthesizer's native interfaces, raising held-out Target-Affect Accuracy (TAA) on CosyVoice3 from **0.139** (`NN`) to **0.291** (`NT`), **0.576** (`TN`), and **0.694** (`TT`, **+55.5** percentage points) while preserving speaker identity (`SpkSim = 0.890`) and intelligibility (`WER = 0.040`).
 
@@ -57,7 +57,7 @@ Together, **PATHOS-TTS** resolves both breakpoints at the synthesizer's native i
   <img src="./asset/figure1_teaser.png" alt="Dual-breakpoint causal formulation of PATHOS-TTS" width="85%" />
 </p>
 
-> **Figure 1**: Why single-path emotion control stalls in zero-shot token-based TTS. Planning-only control leaves the neutral reference condition $U_N$ unchanged in the Flow decoder, while realization-only transport lacks target-affect prosodic duration and phrasing in $H_N$. PATHOS-TTS coordinates both native interfaces ($\mathrm{do}(H = H_e)$ and $\mathrm{do}(U = U_e)$).
+> **Figure 1**: Why single-path emotion control stalls in zero-shot token-based TTS. Planning-only control leaves the neutral reference condition $U_N$ unchanged in the Flow decoder, while realization-only transport lacks target-affect prosodic duration and phrasing in $H_N$. PATHOS-TTS coordinates both native interfaces ($`\mathrm{do}(H = H_e)`$ and $`\mathrm{do}(U = U_e)`$).
 
 ## Contents
 
@@ -133,7 +133,7 @@ Crossing the unadapted/adapted planner $\lbrace H_{\mathrm{un}}, H_{\mathrm{ad}}
   <img src="./asset/figure4_factorial_evidence.png" alt="Matched 2x2 factorial evidence and acoustic trajectories" width="88%" />
 </p>
 
-> **Figure 4**: Empirical audit across the $2 \times 2$ factorial cells (`NN`, `NT`, `TN`, `TT`). Both the planning intervention ($\mathrm{do}(H=H_e)$) and the realization intervention ($\mathrm{do}(U=U_e)$) contribute positively and super-additively across SER probes, independent Qwen3-Omni audio judgments, and 16-cell acoustic DSP trajectories.
+> **Figure 4**: Empirical audit across the $2 \times 2$ factorial cells (`NN`, `NT`, `TN`, `TT`). Both the planning intervention ($`\mathrm{do}(H=H_e)`$) and the realization intervention ($`\mathrm{do}(U=U_e)`$) contribute positively and super-additively across SER probes, independent Qwen3-Omni audio judgments, and 16-cell acoustic DSP trajectories.
 
 ### Matched $2 \times 2$ Factorial Results on CosyVoice3
 

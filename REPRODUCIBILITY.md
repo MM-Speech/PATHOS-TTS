@@ -20,7 +20,7 @@ This document corresponds to **Supplementary Sections 6, 7, 8, and 9** of the AA
 ### Step 1: Five-Field Weak Supervision & Instruction Rendering (`prompts_and_schema/`)
 - **Input**: `(audio, transcript, speaker_id)`.
 - **Affect ($e$)**: Human gold label on ESD; `iic/emotion2vec_plus_large` weak label on unlabeled general-domain speech (gated at $\ge 0.70$ for Stage-C synthetic realization pairs).
-- **Contextual Fields** ($R = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}})$): Extracted by frozen `Qwen3-Omni-30B-A3B-Instruct` under greedy decoding conditioned on `(audio, transcript, supplied affect)` using the exact prompt in `prompts_and_schema/qwen3_omni_prompts.json`.
+- **Contextual Fields** ($`R = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}})`$): Extracted by frozen `Qwen3-Omni-30B-A3B-Instruct` under greedy decoding conditioned on `(audio, transcript, supplied affect)` using the exact prompt in `prompts_and_schema/qwen3_omni_prompts.json`.
 - **Rendering**: `prompts_and_schema/stage5_export_cosyvoice_v2.py` deterministically formats the five fields in fixed order (*scene*, *affect*, *speech act*, *pragmatic mode*, *prominence*) followed by `<|endofprompt|>`:
   ```text
   You are a helpful assistant. 请根据以下要求表达这句话：场景：<scene>；心理状态：<affect>；言语行为：<speech_act>；语气要求：<prominence>，语用方式<pragmatic_mode><|endofprompt|>
