@@ -20,7 +20,7 @@ This document corresponds to **Supplementary Sections 6, 7, 8, and 9** of the AA
 ### Step 1: Five-Field Weak Supervision & Instruction Rendering (`prompts_and_schema/`)
 - **Input**: `(audio, transcript, speaker_id)`.
 - **Affect ($e$)**: Human gold label on ESD; `iic/emotion2vec_plus_large` weak label on unlabeled general-domain speech (gated at $\ge 0.70$ for Stage-C synthetic realization pairs).
-- **Contextual Fields ($R = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}})$)**: Extracted by frozen `Qwen3-Omni-30B-A3B-Instruct` under greedy decoding conditioned on `(audio, transcript, supplied affect)` using the exact prompt in `prompts_and_schema/qwen3_omni_prompts.json`.
+- **Contextual Fields** ($R = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}})$): Extracted by frozen `Qwen3-Omni-30B-A3B-Instruct` under greedy decoding conditioned on `(audio, transcript, supplied affect)` using the exact prompt in `prompts_and_schema/qwen3_omni_prompts.json`.
 - **Rendering**: `prompts_and_schema/stage5_export_cosyvoice_v2.py` deterministically formats the five fields in fixed order (*scene*, *affect*, *speech act*, *pragmatic mode*, *prominence*) followed by `<|endofprompt|>`:
   ```text
   You are a helpful assistant. 请根据以下要求表达这句话：场景：<scene>；心理状态：<affect>；言语行为：<speech_act>；语气要求：<prominence>，语用方式<pragmatic_mode><|endofprompt|>
@@ -32,11 +32,11 @@ This document corresponds to **Supplementary Sections 6, 7, 8, and 9** of the AA
 - **Delivery-Depth Injector (`src/planner/depth_injector.py`)**:
   - Reads the final-layer hidden state of `<|endofprompt|>` ($\text{token\_id} = 151646$) from an instruction-only forward pass.
   - Projects $\mathbf{s}_{\mathrm{EOP}} \in \mathbb{R}^{896}$ through `LayerNorm -> Linear(896, 896) -> GELU -> Linear(896, 896) -> Linear(896, 896)` to obtain $\mathbf{z}$.
-  - Modulates the last 8 transformer blocks ($l \in \{16, \dots, 23\}$) via $\mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)[\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})]$, with zero-initialized $\boldsymbol{\gamma}_l, \boldsymbol{\beta}_l$ and $g_l = 0.1$ ($15.27\text{M}$ parameters; $16.35\text{M}$ total trainable with LoRA).
+  - Modulates the last 8 transformer blocks ($l \in \lbrace 16, \dots, 23\rbrace$) via $`\mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)[\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})]`$, with zero-initialized $`\boldsymbol{\gamma}_l, \boldsymbol{\beta}_l`$ and $g_l = 0.1$ ($15.27\text{M}$ parameters; $16.35\text{M}$ total trainable with LoRA).
 - **Affect-Counterfactual Ranking (`src/planner/counterfactual_ranking.py`)**:
   - For each factual instruction $Q^+ = Q_{e^+}$, samples a non-ground-truth affect $e^- \neq e^+$ and swaps only the affect slot while keeping text $X$, contextual fields $R$, and target speech tokens $H$ fixed.
-  - Minimizes $\mathcal{L}_{\mathrm{plan}} = \ell(H; X, Q^+) + \lambda_{\mathrm{cf}} \max(0, \rho + \ell(H; X, Q^+) - \ell(H; X, Q^-))$ with $\rho = 0.2, \lambda_{\mathrm{cf}} = 1.0$.
-- **Optimization & Decoding**: AdamW ($\text{lr} = 1\times 10^{-5}$, weight decay $0.01$, WarmupLR $2,000$ steps). Inference uses repetition-aware sampling (`ras_sampling`) with $\text{top-}p = 0.8, \text{top-}k = 25, \text{win\_size} = 10, \tau_r = 0.1$.
+  - Minimizes $`\mathcal{L}_{\mathrm{plan}} = \ell(H; X, Q^+) + \lambda_{\mathrm{cf}} \max(0, \rho + \ell(H; X, Q^+) - \ell(H; X, Q^-))`$ with $`\rho = 0.2, \lambda_{\mathrm{cf}} = 1.0`$.
+- **Optimization & Decoding**: AdamW ($\text{lr} = 1\times 10^{-5}$, weight decay $0.01$, WarmupLR $2,000$ steps). Inference uses repetition-aware sampling (`ras_sampling`) with $`\text{top-}p = 0.8, \text{top-}k = 25, \text{win\_size} = 10, \tau_r = 0.1`$.
 
 ### Step 3: Realization-Path Adaptation (`src/flow_warp/`)
 - **Stage-1 Condition Transport (`src/flow_warp/train_spk_warp_stage1.py`)**:

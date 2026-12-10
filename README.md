@@ -48,16 +48,16 @@ This repository is the official repository for **PATHOS-TTS: Path-Specific Causa
 
 Token-based text-to-speech (TTS) systems achieve strong naturalness and speaker similarity, yet emotion instructions often produce limited vocal differences when the spoken text and reference speaker recording are held fixed. **PATHOS-TTS** traces this failure to two structural breakpoints along the vocal-production chain:
 
-- **Planning Breakpoint ($\mathrm{do}(H = H_e)$)**: A bare emotion label underspecifies how an utterance should be delivered in context, and instruction prefixes alone attenuate across deep autoregressive layers before speech tokens are generated.
-- **Realization Breakpoint ($\mathrm{do}(U = U_e)$)**: The acoustic decoder (Flow/DiT) conditions on a reference-derived utterance vector $U_N \in \mathbb{R}^{192}$ (CAM++) that entangles speaker identity with the neutral/source recording's vocal affect and voice quality.
+- **Planning Breakpoint** ($\mathrm{do}(H = H_e)$): A bare emotion label underspecifies how an utterance should be delivered in context, and instruction prefixes alone attenuate across deep autoregressive layers before speech tokens are generated.
+- **Realization Breakpoint** ($\mathrm{do}(U = U_e)$): The acoustic decoder (Flow/DiT) conditions on a reference-derived utterance vector $U_N \in \mathbb{R}^{192}$ (CAM++) that entangles speaker identity with the neutral/source recording's vocal affect and voice quality.
 
 Together, **PATHOS-TTS** resolves both breakpoints at the synthesizer's native interfaces, raising held-out Target-Affect Accuracy (TAA) on CosyVoice3 from **0.139** (`NN`) to **0.291** (`NT`), **0.576** (`TN`), and **0.694** (`TT`, **+55.5** percentage points) while preserving speaker identity (`SpkSim = 0.890`) and intelligibility (`WER = 0.040`).
 
-<div align="center">
-<img src="./asset/figure1_teaser.png" alt="Dual-breakpoint causal formulation of PATHOS-TTS" width="85%" />
+<p align="center">
+  <img src="./asset/figure1_teaser.png" alt="Dual-breakpoint causal formulation of PATHOS-TTS" width="85%" />
+</p>
 
-*Figure 1: Why single-path emotion control stalls in zero-shot token-based TTS. Planning-only control leaves the neutral reference condition $U_N$ unchanged in the Flow decoder, while realization-only transport lacks target-affect prosodic duration and phrasing in $H_N$. PATHOS-TTS coordinates both native interfaces ($\mathrm{do}(H = H_e)$ and $\mathrm{do}(U = U_e)$).*
-</div>
+> **Figure 1**: Why single-path emotion control stalls in zero-shot token-based TTS. Planning-only control leaves the neutral reference condition $U_N$ unchanged in the Flow decoder, while realization-only transport lacks target-affect prosodic duration and phrasing in $H_N$. PATHOS-TTS coordinates both native interfaces ($\mathrm{do}(H = H_e)$ and $\mathrm{do}(U = U_e)$).
 
 ## Contents
 
@@ -78,19 +78,17 @@ Together, **PATHOS-TTS** resolves both breakpoints at the synthesizer's native i
 
 ## System Architecture and Dual-Path Intervention
 
-Let $X$ denote the lexical content, $R_N$ the neutral reference recording of the target speaker, and $e \in \{\text{angry}, \text{happy}, \text{sad}, \text{surprise}\}$ the requested emotion. In a standard zero-shot token-based synthesizer, the planner maps $(X, Q_e)$ to discrete speech tokens $H$, and the conditional flow-matching decoder maps $(H, U_N)$ to a mel-spectrogram $\widehat{\mathbf{M}}$, where $U_N = E_{\mathrm{spk}}(R_N) \in \mathbb{R}^{192}$.
+Let $X$ denote the lexical content, $R_N$ the neutral reference recording of the target speaker, and $e \in \lbrace\text{angry}, \text{happy}, \text{sad}, \text{surprise}\rbrace$ the requested emotion. In a standard zero-shot token-based synthesizer, the planner maps $(X, Q_e)$ to discrete speech tokens $H$, and the conditional flow-matching decoder maps $(H, U_N)$ to a mel-spectrogram $\widehat{\mathbf{M}}$, where $U_N = E_{\mathrm{spk}}(R_N) \in \mathbb{R}^{192}$.
 
 Rather than introducing an external emotion encoder or cross-attention adapter that alters the inference graph, **PATHOS-TTS** operates strictly on the two native interfaces $(H, U)$:
 
-```math
-\widehat{\mathbf{Y}}(e) = \mathrm{Vocoder}\Big(\mathrm{Flow}_{\theta,\mathrm{LoRA}}\big(\underbrace{H_e}_{\text{Planned tokens } \mathrm{do}(H=H_e)},\; \underbrace{\mathrm{Norm}(U_N + W_\psi(U_N, e))}_{\text{Transported native condition } \mathrm{do}(U=U_e)}\big)\Big)
-```
+$$\widehat{\mathbf{Y}}(e) = \mathrm{Vocoder}\Big(\mathrm{Flow}_{\theta,\mathrm{LoRA}}\big(\underbrace{H_e}_{\text{Planned tokens } \mathrm{do}(H=H_e)},\; \underbrace{\mathrm{Norm}(U_N + W_\psi(U_N, e))}_{\text{Transported native condition } \mathrm{do}(U=U_e)}\big)\Big)$$
 
-<div align="center">
-<img src="./asset/figure3_architecture_overview.png" alt="PATHOS-TTS system architecture overview" width="92%" />
+<p align="center">
+  <img src="./asset/figure3_architecture_overview.png" alt="PATHOS-TTS system architecture overview" width="92%" />
+</p>
 
-*Figure 2: Overview of PATHOS-TTS. Top: Five-field weak supervision ($Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e$), `<|endofprompt|>` Delivery-Depth Injection into the final 8 decoder blocks, and Affect-Counterfactual Ranking (CF-NLL). Bottom: Two-stage Native-Condition Emotion Transport $W_\psi$ on the 192-d CAM++ sphere coupled with lightweight Flow LoRA adaptation.*
-</div>
+> **Figure 2**: Overview of PATHOS-TTS. Top: Five-field weak supervision ($Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e$), `<|endofprompt|>` Delivery-Depth Injection into the final 8 decoder blocks, and Affect-Counterfactual Ranking (CF-NLL). Bottom: Two-stage Native-Condition Emotion Transport $W_\psi$ on the 192-d CAM++ sphere coupled with lightweight Flow LoRA adaptation.
 
 ## Planning Path: Five-Field Supervision and Delivery-Depth Injection
 
@@ -99,23 +97,19 @@ This section addresses the first diagnostic question: **why do natural-language 
 **PATHOS-TTS** strengthens the planning path (`src/planner/`) through three coupled mechanisms:
 
 1. **Five-Field Weak Supervision (`prompts_and_schema/`)**: Frozen `emotion2vec` and `Qwen3-Omni-30B-A3B` annotate training speech with a five-tuple $Q_e = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e)$ constrained to closed vocabularies, rendered deterministically into natural-language instructions.
-2. **Delivery-Depth Injection (`src/planner/depth_injector.py`)**: An instruction-only pass extracts the final-layer hidden state $\mathbf{s}_{\mathrm{EOP}}$ at `<|endofprompt|>` (token ID `151646`), projects it to $\mathbf{z} = \mathrm{Enc}_\omega(\mathbf{s}_{\mathrm{EOP}}) \in \mathbb{R}^{896}$, and modulates the last 8 transformer blocks ($l \in \{16,\dots,23\}$) via zero-initialized gated affine transformations:
+2. **Delivery-Depth Injection (`src/planner/depth_injector.py`)**: An instruction-only pass extracts the final-layer hidden state $`\mathbf{s}_{\mathrm{EOP}}`$ at `<|endofprompt|>` (token ID `151646`), projects it to $`\mathbf{z} = \mathrm{Enc}_\omega(\mathbf{s}_{\mathrm{EOP}}) \in \mathbb{R}^{896}`$, and modulates the last 8 transformer blocks ($l \in \lbrace 16,\dots,23\rbrace$) via zero-initialized gated affine transformations:
 
-   ```math
-   \mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)\big(\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})\big)
-   ```
+$$\mathbf{h}_l \leftarrow \mathbf{h}_l + \tanh(g_l)\big(\boldsymbol{\gamma}_l(\mathbf{z}) \odot \mathbf{h}_l + \boldsymbol{\beta}_l(\mathbf{z})\big)$$
 
 3. **Affect-Counterfactual Ranking (`src/planner/counterfactual_ranking.py`)**: Pairs each factual instruction $Q^+$ with an affect-swapped counterfactual $Q^-$ (holding text and all four context fields fixed) and penalizes length-normalized speech-token NLL inversions:
 
-   ```math
-   \mathcal{L}_{\mathrm{plan}} = \mathcal{L}_{\mathrm{AR}} + \lambda_{\mathrm{cf}} \big[\rho + \ell(H; X, Q^+) - \ell(H; X, Q^-)\big]_+, \quad \rho=0.2,\; \lambda_{\mathrm{cf}}=1.0
-   ```
+$$\mathcal{L}_{\mathrm{plan}} = \mathcal{L}_{\mathrm{AR}} + \lambda_{\mathrm{cf}} \big[\rho + \ell(H; X, Q^+) - \ell(H; X, Q^-)\big]_+, \quad \rho=0.2,\; \lambda_{\mathrm{cf}}=1.0$$
 
-<div align="center">
-<img src="./asset/figure2_five_field_protocol.png" alt="Five-field weak-supervision protocol and schema" width="85%" />
+<p align="center">
+  <img src="./asset/figure2_five_field_protocol.png" alt="Five-field weak-supervision protocol and schema" width="85%" />
+</p>
 
-*Figure 3: The five-field weak-supervision schema $Q_e = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e)$ combining acoustic emotion verification with structured contextual delivery cues.*
-</div>
+> **Figure 3**: The five-field weak-supervision schema $Q_e = (Q_{\mathrm{sc}}, Q_{\mathrm{act}}, Q_{\mathrm{prag}}, Q_{\mathrm{pro}}, e)$ combining acoustic emotion verification with structured contextual delivery cues.
 
 ## Realization Path: Native-Condition Emotion Transport
 
@@ -125,23 +119,21 @@ Even when the planner produces expressive speech tokens $H_e$, the Flow decoder 
 
 - **Residual Spherical Transport (`SpkEmotionWarpDeep`, 8.87M params)**: A 4-block pre-normalized residual MLP $W_\psi$ predicts an affect-conditioned displacement in $\mathbb{R}^{192}$ and re-projects onto the unit sphere:
 
-  ```math
-  U_e = \mathrm{Norm}\big(\mathrm{Norm}(U_N) + W_\psi(\mathrm{Norm}(U_N), e)\big)
-  ```
+$$U_e = \mathrm{Norm}\big(\mathrm{Norm}(U_N) + W_\psi(\mathrm{Norm}(U_N), e)\big)$$
 
-  The output layer of $W_\psi$ is initialized to zero so training starts from an exact identity map ($U_e = U_N$).
+The output layer of $W_\psi$ is initialized to zero so training starts from an exact identity map ($U_e = U_N$).
 - **Stage-1 Paired Metric Alignment (`train_spk_warp_stage1.py`)**: Trained on verified neutral-to-target pairs sampled from ESD and on Stage-C gated Emilia synthetic pairs with `replaced=true` and $P_{\mathrm{e2v}}(e) \ge 0.70$, using cosine, MSE, and within-speaker InfoNCE objectives.
 - **Stage-2 Flow Readout Adaptation (`flow_p7_patch.py`, `lora.py`)**: Freezes $W_\psi$ and injects rank-4 LoRA adapters ($r=4, \alpha=8$) into the DiT attention projections under conditional flow matching $\mathcal{L}_{\mathrm{CFM}}(\mathbf{m}_T \mid H, U_e)$.
 
 ## Matched 2 x 2 Path Decomposition and Multi-Backbone Audit
 
-Crossing the unadapted/adapted planner $\{H_{\mathrm{un}}, H_{\mathrm{ad}}\}$ with the native/transported acoustic condition $\{U_{\mathrm{nat}}, U_{\mathrm{tr}}\}$ yields four matched cells (`NN`, `NT`, `TN`, `TT`). We evaluated PATHOS-TTS on a held-out subset sampled from the [Emotional Speech Dataset (ESD)](https://github.com/HLTSingapore/Emotional-Speech-Data), using the same pairs and seeds across cells.
+Crossing the unadapted/adapted planner $\lbrace H_{\mathrm{un}}, H_{\mathrm{ad}}\rbrace$ with the native/transported acoustic condition $\lbrace U_{\mathrm{nat}}, U_{\mathrm{tr}}\rbrace$ yields four matched cells (`NN`, `NT`, `TN`, `TT`). We evaluated PATHOS-TTS on a held-out subset sampled from the [Emotional Speech Dataset (ESD)](https://github.com/HLTSingapore/Emotional-Speech-Data), using the same pairs and seeds across cells.
 
-<div align="center">
-<img src="./asset/figure4_factorial_evidence.png" alt="Matched 2x2 factorial evidence and acoustic trajectories" width="88%" />
+<p align="center">
+  <img src="./asset/figure4_factorial_evidence.png" alt="Matched 2x2 factorial evidence and acoustic trajectories" width="88%" />
+</p>
 
-*Figure 4: Empirical audit across the $2 \times 2$ factorial cells (`NN`, `NT`, `TN`, `TT`). Both the planning intervention ($\mathrm{do}(H=H_e)$) and the realization intervention ($\mathrm{do}(U=U_e)$) contribute positively and super-additively across SER probes, independent Qwen3-Omni audio judgments, and 16-cell acoustic DSP trajectories.*
-</div>
+> **Figure 4**: Empirical audit across the $2 \times 2$ factorial cells (`NN`, `NT`, `TN`, `TT`). Both the planning intervention ($\mathrm{do}(H=H_e)$) and the realization intervention ($\mathrm{do}(U=U_e)$) contribute positively and super-additively across SER probes, independent Qwen3-Omni audio judgments, and 16-cell acoustic DSP trajectories.
 
 ### Matched $2 \times 2$ Factorial Results on CosyVoice3
 
@@ -240,7 +232,7 @@ python3 src/eval/eval_sdhr_16cells.py \
 | **Qwen3-Omni Prompts** | [🔗 `prompts_and_schema/qwen3_omni_prompts.json`](prompts_and_schema/qwen3_omni_prompts.json) | Exact prompts for training-time weak annotation and audio-only evaluation |
 | **Deterministic Instruction Renderer** | [🔗 `prompts_and_schema/stage5_export_cosyvoice_v2.py`](prompts_and_schema/stage5_export_cosyvoice_v2.py) | Converts verified 5-field sidecars into natural-language planner instructions |
 | **Delivery-Depth Injector** | [🔗 `src/planner/depth_injector.py`](src/planner/depth_injector.py) | `<\|endofprompt\|>` (`151646`) intent encoder + zero-init gated AdaLN on layers 16–23 |
-| **Affect-Counterfactual Ranking** | [🔗 `src/planner/counterfactual_ranking.py`](src/planner/counterfactual_ranking.py) | Margin ranking loss $\mathcal{L}_{\mathrm{plan}}$ ($\rho=0.2, \lambda_{\mathrm{cf}}=1.0$) & pitch-tier counterfactual sampler |
+| **Affect-Counterfactual Ranking** | [🔗 `src/planner/counterfactual_ranking.py`](src/planner/counterfactual_ranking.py) | Margin ranking loss $`\mathcal{L}_{\mathrm{plan}}`$ ($`\rho=0.2, \lambda_{\mathrm{cf}}=1.0`$) & pitch-tier counterfactual sampler |
 | **Joint Planner Wrapper** | [🔗 `src/planner/planner_train_step.py`](src/planner/planner_train_step.py) | Wraps Qwen2/CosyVoice3LM with LoRA ($r=8,\alpha=16$), Depth Injector, and CF-NLL |
 | **Native-Condition Warp ($W_\psi$)** | [🔗 `src/flow_warp/spk_emotion_warp.py`](src/flow_warp/spk_emotion_warp.py) | `SpkEmotionWarp` (D0, 0.31M), `SpkEmotionWarpDeep` (4-block, 8.87M), and `SpkEmotionWarpD1` |
 | **Stage-1 Warp Trainer** | [🔗 `src/flow_warp/train_spk_warp_stage1.py`](src/flow_warp/train_spk_warp_stage1.py) | Spherical transport training with session-disjoint evaluation & bootstrap CI |
@@ -264,7 +256,7 @@ Obtain source audio from the original providers under their access terms. See th
 | Evaluation Script | Estimand / Metric Suite | Statistical Protocol | File |
 |---|---|---|---|
 | **Factorial $2 \times 2$ Harness** | `TAA`, `Macro-F1`, `TAP`, `TM`, $S_{\mathrm{sep}}$, $S_{\mathrm{rel}}$, $A_e$, additive $\Delta_H, \Delta_U$, interaction $I_{HU}$ | Neutral-utterance-clustered paired bootstrap ($B=2,000$) | [🔗 `eval_factorial_2x2.py`](src/eval/eval_factorial_2x2.py) |
-| **16-Cell Acoustic SDHR** | 4 affects × 4 DSP descriptors ($\Delta\mu_{F_0}, \Delta\sigma_{F_0}, \Delta\mathrm{range}_{F_0}, \Delta\mathrm{range}_{\mathrm{RMS}}$) | One-sided Wilcoxon signed-rank + Holm step-down ($\alpha=0.05$) | [🔗 `eval_sdhr_16cells.py`](src/eval/eval_sdhr_16cells.py) |
+| **16-Cell Acoustic SDHR** | 4 affects × 4 DSP descriptors ($`\Delta\mu_{F_0}, \Delta\sigma_{F_0}, \Delta\mathrm{range}_{F_0}, \Delta\mathrm{range}_{\mathrm{RMS}}`$) | One-sided Wilcoxon signed-rank + Holm step-down ($\alpha=0.05$) | [🔗 `eval_sdhr_16cells.py`](src/eval/eval_sdhr_16cells.py) |
 | **Qwen3-Omni Audio Judge** | `emotion2vec`-independent audio-only accuracy, target choice, and 1–5 delivery score | Paired cluster bootstrap | [🔗 `eval_qwenomni_judge.py`](src/eval/eval_qwenomni_judge.py) |
 | **Quality Guardrails** | `WER` (Whisper-large-v3), `CER` (Paraformer-zh), `SpkSim` (WavLM / CAM++) | Utterance-paired comparison | [🔗 `eval_quality_guardrails.py`](src/eval/eval_quality_guardrails.py) |
 
