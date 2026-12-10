@@ -1,0 +1,71 @@
+{
+  "paper_id": "AAAI-27 #13973 (PATHOS-TTS)",
+  "esd_splits": {
+    "full_corpus_5class": {
+      "n_recordings": 34943,
+      "n_speakers": 20,
+      "emotion2vec_in_domain_accuracy": 0.966,
+      "emotion2vec_in_domain_macro_f1": 0.966
+    },
+    "speaker_heldout_test_4class_gt": {
+      "n_recordings": 1173,
+      "classes": ["angry", "happy", "sad", "surprise"],
+      "chance_accuracy": 0.25,
+      "emotion2vec_head_micro_acc": 0.759,
+      "emotion2vec_head_macro_acc": 0.732,
+      "emotion2vec_anchor_loo_micro_acc": 0.856,
+      "emotion2vec_anchor_loo_macro_acc": 0.852,
+      "dsp_logreg_loo_micro_acc": 0.899,
+      "dsp_logreg_loo_macro_acc": 0.890
+    },
+    "matched_neutral_to_target_pairs": {
+      "train_pairs": 7424,
+      "dev_pairs": 990,
+      "dev_neutral_clusters": 389,
+      "dev_all_non_neutral_items": 1836,
+      "test_pairs_frozen": 536,
+      "test_class_breakdown": {
+        "angry": 147,
+        "happy": 110,
+        "sad": 176,
+        "surprise": 103
+      }
+    }
+  },
+  "emilia_stage_c_synthetic_pairs": {
+    "gate_rules": {
+      "replaced_flag": true,
+      "target_valid_and_match": true,
+      "positive_target_prob_margin": true,
+      "emotion2vec_target_prob_min": 0.70,
+      "neutral_de_emotionalization_drop_min": 0.30,
+      "split_protocol": "session-disjoint (utterances sharing ZH_Bxxxxx_Sxxxxx never straddle splits)"
+    },
+    "buckets": {
+      "ZH-B000001_d0_init": {
+        "total_pairs": 32434,
+        "total_sessions": 20646,
+        "heldout_test_pairs": 4739,
+        "heldout_test_sessions": 3097
+      },
+      "ZH-B000004_deep_val": {
+        "train_pairs": 73450,
+        "dev_pairs": 8488,
+        "dev_sessions": 3861
+      },
+      "ZH-B000002_deep_val": {
+        "train_pairs": 120702,
+        "dev_pairs": 13659,
+        "dev_sessions": 5024
+      }
+    }
+  },
+  "human_evaluation_subsets": {
+    "annotation_validation_recordings": 60,
+    "annotation_acceptance_emilia": 0.846,
+    "annotation_acceptance_esd": 0.723,
+    "synthesis_esd_matched_cases": 20,
+    "synthesis_librispeech_speaker_cases": 20,
+    "n_listeners": 15
+  }
+}

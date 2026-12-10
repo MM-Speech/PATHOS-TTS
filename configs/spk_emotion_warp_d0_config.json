@@ -1,0 +1,67 @@
+{
+  "model_type": "spk_emotion_warp_d0",
+  "description": "Compact D0 emotion warp on CAM++ (192-d) speaker embeddings conditioned on a 7-class emotion tag.",
+  "arch": {
+    "module": "SpkEmotionWarp",
+    "emb_dim": 192,
+    "tag_dim": 32,
+    "hidden_dim": 384,
+    "n_blocks": 0,
+    "n_labels": 7,
+    "trainable_params_approx": "0.3M",
+    "forward": "x=L2normalize(neutral_emb); z=cat([x, tag_embed(label_id)]); delta=MLP(z); out=L2normalize(x+delta)",
+    "mlp": "Linear(emb+tag,hidden)->SiLU->LayerNorm(hidden)->Linear(hidden,hidden)->SiLU->Linear(hidden,emb) [last layer zero-init]"
+  },
+  "labels": [
+    "neutral",
+    "happy",
+    "sad",
+    "angry",
+    "surprised",
+    "fearful",
+    "disgusted"
+  ],
+  "label_to_id": {
+    "neutral": 0,
+    "happy": 1,
+    "sad": 2,
+    "angry": 3,
+    "surprised": 4,
+    "fearful": 5,
+    "disgusted": 6
+  },
+  "label_canon": {
+    "surprise": "surprised",
+    "unknown": "disgusted",
+    "other": "disgusted"
+  },
+  "training": {
+    "bucket": "ZH-B000001 (Emilia synthetic neutral + Stage-C emotion replace-synth)",
+    "n_pairs_total": 32434,
+    "n_sessions_total": 20646,
+    "epochs": 120,
+    "batch_size": 1024,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "loss": "1 - cosine_similarity(warped, target)",
+    "seed": 20260719
+  },
+  "generalization_heldout": {
+    "group_level": "session",
+    "n_test_pairs": 4739,
+    "n_test_sessions": 3097,
+    "gain_mean": 0.035570718348026276,
+    "gain_ci95": [
+      0.034645359963178635,
+      0.03647176921367645
+    ],
+    "gain_p_le_0": 0.0,
+    "mlp_minus_label_mean": 0.022082820534706116,
+    "mlp_minus_label_mean_ci95": [
+      0.02141127735376358,
+      0.022769981995224953
+    ],
+    "train_gain_mean": 0.03904971480369568
+  },
+  "schema_version": "spk_emotion_warp_v1"
+}

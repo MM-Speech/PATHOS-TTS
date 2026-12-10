@@ -1,0 +1,23 @@
+{
+  "annotator_model": "Qwen/Qwen3-Omni-30B-A3B-Instruct",
+  "decoding_config": {
+    "do_sample": false,
+    "return_audio": false,
+    "disable_talker": true,
+    "use_audio_in_video": false
+  },
+  "training_time_contextual_extraction": {
+    "description": "Given (audio, transcript, supplied affect), extract the four contextual delivery fields R = (scene, speech_act, pragmatic_mode, prominence). Used during data preparation only.",
+    "prompt_template": "已知这段语音的台词是：「{transcript}」，说话人的情感状态是「{supplied_affect}」。请结合你听到的语音韵律和台词，标注其余四个交际与韵律字段，严格只输出如下 JSON（每个字段从竖线选项中选一个，无法判断填 \"unknown\"）：\n{\"scene_domain\":\"workplace|family|school|service|medical|public|online|social|fantasy|conflict|unknown\",\"speech_act\":\"statement|question|request|command|agreement|disagreement|praise|criticism|complaint|apology|comfort|joke|threat|unknown\",\"pragmatic_mode\":\"literal|sarcastic|rhetorical|emphatic|joking|polite|impolite|unknown\",\"prominence\":\"none|weak|strong|contrastive|unknown\"}\n只输出 JSON，不要任何解释。"
+  },
+  "evaluation_time_affect_judges": {
+    "description": "Independent affect evaluation prompts (Supplementary Section 4 & Section 9.2). Note: Audio-only evaluation receives neither transcripts nor target labels.",
+    "PROMPT_A_voice_only_5way": "只依据说话人的声音、语气和语调来判断情感，完全忽略说的文字内容是什么。从下列五个里选一个最匹配的：高兴、悲伤、愤怒、惊讶、中性。只回答这一个词，不要解释。",
+    "PROMPT_B_voice_plus_text_5way": "这段语音说的文字内容是：「{t}」。请综合说话人的声音语气和这段文字的含义来判断情感，从下列五个里选一个最匹配的：高兴、悲伤、愤怒、惊讶、中性。只回答这一个词，不要解释。",
+    "PROMPT_A4_voice_only_forced_4way": "只依据说话人的声音、语气和语调来判断情感，完全忽略说的文字内容是什么。必须从下列四个里选且只选一个最接近的：高兴、悲伤、愤怒、惊讶。不允许回答“中性”、“平静”或任何其它词，必须四选一。只回答这一个词，不要解释。",
+    "PROMPT_B4_voice_plus_text_forced_4way": "这段语音说的文字内容是：「{t}」。请综合说话人的声音语气和这段文字的含义来判断情感，必须从下列四个里选且只选一个最接近的：高兴、悲伤、愤怒、惊讶。不允许回答“中性”、“平静”或任何其它词，必须四选一。只回答这一个词，不要解释。",
+    "PROMPT_T4_text_only_forced_4way": "下面这句话不提供任何语音，请只根据文字内容推断说话人最可能的情感。句子：「{t}」。必须从下列四个里选且只选一个最接近的：高兴、悲伤、愤怒、惊讶。不允许回答“中性”、“平静”或任何其它词，必须四选一。只回答这一个词，不要解释。",
+    "SCM_EXTRACT_ACOUSTIC": "你是语音韵律分析专家。只依据你听到的声音，客观描述这段语音的声学与韵律特征；不要猜测文字含义，也不要给出任何情感结论。严格只输出如下 JSON（每个字段从竖线选项里选一个）：\n{\"pitch\":\"low|medium|high|variable\",\"pitch_range\":\"compressed|normal|expanded\",\"energy\":\"low|medium|high\",\"speed\":\"slow|normal|fast\",\"intonation_contour\":\"rising|falling|flat|rise_fall|fall_rise\",\"prominence\":\"none|weak|strong|contrastive\",\"voice_quality\":\"modal|breathy|creaky|tense|rough|whispery\",\"speaking_style\":\"normal|shouting|laughing_voice|crying_voice|trembling|hesitant|monotone|dramatic\",\"audio_evidence\":\"用12字内写实际可听声学证据\"}\naudio_evidence 必须写实际听到的声学线索，如“高音高能量”或“低速颤抖”，不得照抄字段说明。只输出 JSON，不要任何其它文字。",
+    "SCM_JUDGE_TMPL": "下面是对这段语音的客观分析结果（JSON）：\n{feat}\n请你综合以上线索，并结合你听到的语音，判断说话人的情感。必须从下列四个里选且只选一个最接近的：高兴、悲伤、愤怒、惊讶。不允许回答“中性”或任何其它词，必须四选一。只回答这一个词，不要解释。"
+  }
+}

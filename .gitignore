@@ -1,0 +1,29 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Model checkpoints & large binary artifacts (do not commit raw weights or audio)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.tar
+*.tar.gz
+*.zip
+*.wav
+*.mp3
+*.flac
+*.parquet
+
+# Local outputs & logs
+outputs/
+runs/
+logs/
+tensorboard/
+*.tmp
+*.bak
+.DS_Store

@@ -1,0 +1,48 @@
+{
+  "schema_version": "p7_emilia64_memorization_v1",
+  "source_contract": "high-response single-utterance synthetic TTS pairs",
+  "source_instance": "Emilia-derived b01",
+  "manifest": "${PATHOS_DATA_ROOT}/emilia64/manifest_gate07.jsonl",
+  "selection": {
+    "labels": [
+      "angry",
+      "happy",
+      "sad",
+      "surprised"
+    ],
+    "source_e2v_top_prob_min": 0.7,
+    "per_label": 16,
+    "stable_hash_seed": 20260722
+  },
+  "n": 64,
+  "label_count": {
+    "angry": 16,
+    "happy": 16,
+    "sad": 16,
+    "surprised": 16
+  },
+  "probability": {
+    "min": 0.7007,
+    "max": 0.9999,
+    "mean": 0.9140703124999997
+  },
+  "rejected_before_sampling": {
+    "main_affect": 0,
+    "top_prob": 0,
+    "neutral_wav": 0,
+    "target_wav": 0,
+    "neutral_campp": 0,
+    "target_campp": 0,
+    "neutral_token": 12915
+  },
+  "parquet": "${PATHOS_DATA_ROOT}/emilia64/p7_emilia64_same_file.tar",
+  "train_data": "${PATHOS_DATA_ROOT}/emilia64/data.list",
+  "dev_data": "${PATHOS_DATA_ROOT}/emilia64/data.list",
+  "neutral_feature_dir": "${PATHOS_DATA_ROOT}/emilia64/neutral_feats",
+  "evalroot": "${PATHOS_DATA_ROOT}/emilia64/evalroot",
+  "token_rule": "paired neutral synthetic speech token",
+  "speaker_condition_rule": "paired neutral synthetic CAM++",
+  "mel_anchor_rule": "paired neutral synthetic mel",
+  "target_rule": "paired target synthetic wav; supervision/reference only",
+  "validation_semantics": "same_64_memorization_only_not_generalization"
+}

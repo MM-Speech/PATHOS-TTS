@@ -1,0 +1,177 @@
+{
+  "schema_version": "prosody_causal_sidecar_v1.1_utterance",
+  "field_order": [
+    "scene_domain",
+    "affect",
+    "speech_act",
+    "pragmatic_mode",
+    "prominence"
+  ],
+  "vocabularies": {
+    "scene_domain": {
+      "canonical_values": [
+        "workplace",
+        "family",
+        "school",
+        "service",
+        "medical",
+        "public",
+        "online",
+        "social",
+        "fantasy",
+        "conflict",
+        "unknown"
+      ],
+      "zh_rendering": {
+        "workplace": "工作或商业场景",
+        "family": "家庭场景",
+        "school": "校园场景",
+        "service": "服务沟通场景",
+        "medical": "医疗场景",
+        "public": "公共场合",
+        "online": "线上交流",
+        "social": "社交场景",
+        "fantasy": "虚构叙事场景",
+        "conflict": "冲突场景",
+        "unknown": "日常语境"
+      }
+    },
+    "affect": {
+      "canonical_values": [
+        "neutral",
+        "happy",
+        "angry",
+        "sad",
+        "fearful",
+        "surprised",
+        "anxious",
+        "excited",
+        "frustrated",
+        "disappointed",
+        "calm",
+        "unknown"
+      ],
+      "primary_edit_targets_esd": [
+        "angry",
+        "happy",
+        "sad",
+        "surprise"
+      ],
+      "zh_rendering": {
+        "neutral": "平静自然",
+        "happy": "开心愉快",
+        "angry": "生气愤怒",
+        "sad": "伤心低落",
+        "fearful": "害怕紧张",
+        "surprised": "惊讶",
+        "surprise": "惊讶",
+        "anxious": "焦虑不安",
+        "excited": "兴奋激动",
+        "frustrated": "挫败烦躁",
+        "disappointed": "失望",
+        "calm": "冷静沉稳",
+        "unknown": "自然"
+      }
+    },
+    "speech_act": {
+      "canonical_values": [
+        "statement",
+        "question",
+        "request",
+        "command",
+        "agreement",
+        "disagreement",
+        "praise",
+        "criticism",
+        "complaint",
+        "apology",
+        "comfort",
+        "joke",
+        "threat",
+        "warning",
+        "refusal",
+        "thanks",
+        "suggestion",
+        "greeting",
+        "farewell",
+        "unknown"
+      ],
+      "zh_rendering": {
+        "statement": "陈述",
+        "question": "提问",
+        "request": "请求",
+        "command": "命令",
+        "agreement": "赞同",
+        "disagreement": "反对",
+        "praise": "称赞",
+        "criticism": "批评",
+        "complaint": "抱怨",
+        "apology": "道歉",
+        "comfort": "安慰",
+        "comforting": "安慰",
+        "joke": "玩笑",
+        "teasing": "调侃",
+        "threat": "威胁",
+        "threatening": "威胁",
+        "warning": "警告",
+        "refusal": "拒绝",
+        "thanks": "感谢",
+        "suggestion": "建议",
+        "greeting": "打招呼",
+        "farewell": "告别",
+        "unknown": "自然表达"
+      }
+    },
+    "pragmatic_mode": {
+      "canonical_values": [
+        "literal",
+        "sarcastic",
+        "ironic",
+        "rhetorical",
+        "emphatic",
+        "joking",
+        "teasing",
+        "understatement",
+        "overstatement",
+        "polite",
+        "impolite",
+        "unknown"
+      ],
+      "zh_rendering": {
+        "literal": "直白",
+        "ironic": "反语",
+        "sarcastic": "讽刺",
+        "rhetorical": "修辞",
+        "emphatic": "强调",
+        "joking": "玩笑",
+        "teasing": "调侃",
+        "understatement": "轻描淡写",
+        "overstatement": "夸张",
+        "polite": "礼貌",
+        "impolite": "不礼貌",
+        "unknown": ""
+      }
+    },
+    "prominence": {
+      "canonical_values": [
+        "none",
+        "weak",
+        "strong",
+        "contrastive",
+        "unknown"
+      ],
+      "zh_rendering": {
+        "none": "自然重音",
+        "weak": "轻微强调",
+        "strong": "明显强调",
+        "contrastive": "对比性强调",
+        "unknown": "自然重音"
+      }
+    }
+  },
+  "templates": {
+    "core": "场景：{scene_domain_zh}；心理状态：{affect_zh}{arousal_suffix}；言语行为：{speech_act_zh}；语气要求：{prominence_zh}，语用方式{pragmatic_mode_zh}",
+    "cv3_wrapper": "You are a helpful assistant. 请根据以下要求表达这句话：{core}<|endofprompt|>",
+    "plain_wrapper": "请按照以下表达要求朗读：{core}<|endofprompt|>"
+  }
+}

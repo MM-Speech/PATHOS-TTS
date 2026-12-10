@@ -1,0 +1,27 @@
+# Core deep learning & audio processing (CosyVoice3 / PATHOS-TTS training & synthesis)
+torch>=2.3.0
+torchaudio>=2.3.0
+numpy>=1.24.0
+scipy>=1.11.0
+soundfile>=0.12.1
+librosa>=0.10.1
+omegaconf>=2.3.0
+hyperpyyaml>=1.2.2
+safetensors>=0.4.2
+onnxruntime-gpu>=1.17.0
+einops>=0.7.0
+conformer>=0.3.2
+diffusers>=0.27.0
+g2p-en>=2.1.0
+inflect>=7.0.0
+pyarrow>=15.0.0
+
+# Evaluation & SER / ASR probes
+funasr>=1.1.0
+modelscope>=1.14.0
+scikit-learn>=1.4.0
+openai-whisper>=20231117
+transformers>=4.45.0
+accelerate>=0.30.0
+# Optional for Qwen3-Omni independent audio judge (requires dedicated env with Qwen3-Omni support):
+# qwen-omni-utils>=0.0.4

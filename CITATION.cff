@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use PATHOS-TTS in your research, please cite our AAAI-27 paper."
+title: "PATHOS-TTS: Path-Specific Causal Emotion Editing through Instruction Planning and Native Acoustic Conditioning"
+authors:
+  - family-names: "Sun"
+    given-names: "Zixun"
+    affiliation: "Zhejiang University & Tencent"
+  - family-names: "Ye"
+    given-names: "Ruisi"
+    affiliation: "Tencent"
+  - family-names: "Huang"
+    given-names: "Zikai"
+    affiliation: "Tencent"
+  - family-names: "Zhao"
+    given-names: "Zhou"
+    affiliation: "Zhejiang University"
+  - family-names: "Xu"
+    given-names: "Mingye"
+    affiliation: "Tencent"
+repository-code: "https://github.com/MM-Speech/PATHOS-TTS"
+license: Apache-2.0
+year: 2027

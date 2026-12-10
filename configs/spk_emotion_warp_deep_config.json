@@ -1,0 +1,62 @@
+{
+  "model_type": "spk_emotion_warp_deep",
+  "description": "Adopted Deep residual emotion warp on CAM++ (192-d) speaker embeddings (Supplementary Section 7.1 & Table 2).",
+  "arch": {
+    "module": "SpkEmotionWarpDeep",
+    "emb_dim": 192,
+    "tag_dim": 64,
+    "hidden_dim": 1024,
+    "n_blocks": 4,
+    "n_labels": 7,
+    "trainable_params": 8870080,
+    "trainable_params_human": "8.87M",
+    "forward": "x=L2normalize(neutral_emb); h=SiLU(in_proj(cat([x, tag_embed(label_id)]))); for blk in blocks: h=h+blk(h); delta=out_proj(out_norm(h)); out=L2normalize(x+delta)",
+    "zero_init_output": true
+  },
+  "labels": [
+    "neutral",
+    "happy",
+    "sad",
+    "angry",
+    "surprised",
+    "fearful",
+    "disgusted"
+  ],
+  "label_to_id": {
+    "neutral": 0,
+    "happy": 1,
+    "sad": 2,
+    "angry": 3,
+    "surprised": 4,
+    "fearful": 5,
+    "disgusted": 6
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "lr": 0.0003,
+    "weight_decay": 0.0001,
+    "warmup_steps": 500,
+    "epochs": 120,
+    "batch_size": 512,
+    "split_granularity": "session",
+    "e2v_gate_threshold": 0.70,
+    "loss": "1 - cosine_similarity(warped, target) + lambda_mse * ||warped - target||_2^2"
+  },
+  "session_disjoint_dev_validation": {
+    "ZH-B000004": {
+      "train_pairs": 73450,
+      "dev_pairs": 8488,
+      "dev_sessions": 3861,
+      "delta_cos": 0.0311,
+      "margin_over_label_mean": 0.0220
+    },
+    "ZH-B000002": {
+      "train_pairs": 120702,
+      "dev_pairs": 13659,
+      "dev_sessions": 5024,
+      "delta_cos": 0.0326,
+      "margin_over_label_mean": 0.0234
+    }
+  },
+  "schema_version": "spk_emotion_warp_deep_v1"
+}
